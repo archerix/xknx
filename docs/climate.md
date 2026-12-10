@@ -22,6 +22,9 @@ Climate are representations of KNX HVAC/Climate controls.
 - `group_address_setpoint_shift_state` KNX address to read current setpoint_shift. *DPT 6.010* or *DPT 9.002*
 - `group_address_fan_speed` KNX address for the fan speed. *DPT 5.001 / 5.010*
 - `group_address_fan_speed_state` KNX address for reading fan speed. *DPT 5.001 / 5.010*
+- `group_address_fan_manual` KNX address for switching between manual fan speed (`1`, the speed set via `group_address_fan_speed` is used) and automatic fan speed (`0`, the controller sets the speed itself). FB 399 `FanManual` (399.76). *DPT 1.003*
+- `group_address_fan_manual_state` KNX address for reading the manual / automatic fan speed state. FB 399 `FanManualEff` (399.201). *DPT 1.003*
+- `fan_manual_invert` Invert the fan manual object, for devices with a "fan automatic" object (`1` = automatic, `0` = manual). Default: `False`
 - `group_address_swing` KNX address for fan swing. If `group_address_horizontal_swing` is present this should refer to vertical swing *DPT 1*
 - `group_address_swing_state` KNX address for reading fan swing. If `group_address_horizontal_swing` is present this should refer to vertical swing *DPT 1*
 - `group_address_horizontal_swing` KNX address for horizontal fan swing. *DPT 1*
@@ -88,6 +91,9 @@ climate = Climate(
     group_address_setpoint_shift_state="",
     group_address_fan_speed=None,
     group_address_fan_speed_state=None,
+    group_address_fan_manual=None,
+    group_address_fan_manual_state=None,
+    fan_manual_invert=False,
     group_address_swing=None,
     group_address_swing_sate=None,
     group_address_horizontal_swing=None,

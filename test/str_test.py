@@ -149,6 +149,8 @@ class TestStringRepresentations:
             group_address_on_off_state="1/2/15",
             group_address_fan_speed="1/2/16",
             group_address_fan_speed_state="1/2/17",
+            group_address_fan_auto="1/2/22",
+            group_address_fan_auto_state="1/2/23",
             group_address_swing="1/2/18",
             group_address_swing_state="1/2/19",
             group_address_horizontal_swing="1/2/20",
@@ -163,6 +165,7 @@ class TestStringRepresentations:
             'setpoint_shift_max="20" setpoint_shift_min="-20" '
             "group_address_on_off=<1/2/14, 1/2/15, [], None /> "
             "group_address_fan_speed=<1/2/16, 1/2/17, [], None /> "
+            "group_address_fan_auto=<1/2/22, 1/2/23, [], None /> "
             "group_address_swing=<1/2/18, 1/2/19, [], None /> "
             "group_address_horizontal_swing=<1/2/20, 1/2/21, [], None /> />"
         )

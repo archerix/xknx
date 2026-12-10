@@ -2210,6 +2210,70 @@ class TestClimate:
         )
         assert climate_percent.current_fan_speed == 55
 
+    async def test_fan_auto(self) -> None:
+        """Test automatic fan speed control functionality."""
+        xknx = XKNX()
+        climate = Climate(
+            xknx,
+            name="TestClimate",
+            group_address_fan_auto="1/2/3",
+            group_address_fan_auto_state="1/2/4",
+        )
+        xknx.devices.async_add(climate)
+
+        # Test initial state
+        assert climate.fan_auto.initialized
+        assert climate.current_fan_auto is None
+
+        xknx.devices.process(
+            Telegram(
+                destination_address=GroupAddress("1/2/4"),
+                payload=GroupValueWrite(DPTBinary(True)),
+            )
+        )
+        assert climate.current_fan_auto is True
+
+        await climate.set_fan_auto(False)
+        assert xknx.telegrams.qsize() == 1
+        telegram = xknx.telegrams.get_nowait()
+        assert telegram == Telegram(
+            destination_address=GroupAddress("1/2/3"),
+            payload=GroupValueWrite(DPTBinary(False)),
+        )
+
+    async def test_fan_auto_invert(self) -> None:
+        """Test inverted automatic fan speed control."""
+        xknx = XKNX()
+        climate = Climate(
+            xknx,
+            name="TestClimate",
+            group_address_fan_auto="1/2/3",
+            fan_auto_invert=True,
+        )
+        xknx.devices.async_add(climate)
+
+        xknx.devices.process(
+            Telegram(
+                destination_address=GroupAddress("1/2/3"),
+                payload=GroupValueWrite(DPTBinary(False)),
+            )
+        )
+        assert climate.current_fan_auto is True
+
+        await climate.set_fan_auto(False)
+        telegram = xknx.telegrams.get_nowait()
+        assert telegram == Telegram(
+            destination_address=GroupAddress("1/2/3"),
+            payload=GroupValueWrite(DPTBinary(True)),
+        )
+
+    async def test_fan_auto_not_configured(self) -> None:
+        """Test climate without automatic fan speed control."""
+        xknx = XKNX()
+        climate = Climate(xknx, name="TestClimate", group_address_temperature="1/2/1")
+        assert not climate.fan_auto.initialized
+        assert climate.current_fan_auto is None
+
     async def test_swing(self) -> None:
         """Test fan speed functionality."""
         xknx = XKNX()

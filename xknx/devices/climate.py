@@ -71,6 +71,9 @@ class Climate(Device):
         group_address_fan_speed: GroupAddressesType = None,
         group_address_fan_speed_state: GroupAddressesType = None,
         fan_speed_mode: FanSpeedMode = FanSpeedMode.PERCENT,
+        group_address_fan_auto: GroupAddressesType = None,
+        group_address_fan_auto_state: GroupAddressesType = None,
+        fan_auto_invert: bool = False,
         group_address_humidity_state: GroupAddressesType = None,
         group_address_swing: GroupAddressesType = None,
         group_address_swing_state: GroupAddressesType = None,
@@ -171,6 +174,17 @@ class Climate(Device):
                 range_to=100,
             )
 
+        self.fan_auto = RemoteValueSwitch(
+            xknx,
+            group_address_fan_auto,
+            group_address_fan_auto_state,
+            sync_state=sync_state,
+            device_name=self.name,
+            feature_name="Fan auto",
+            after_update_cb=self.after_update,
+            invert=fan_auto_invert,
+        )
+
         self.swing = RemoteValueSwitch(
             xknx,
             group_address_swing,
@@ -210,6 +224,7 @@ class Climate(Device):
         yield self.active
         yield self.command_value
         yield self.fan_speed
+        yield self.fan_auto
         yield self.swing
         yield self.horizontal_swing
         yield self.humidity
@@ -288,6 +303,10 @@ class Climate(Device):
     async def set_fan_speed(self, speed: int) -> None:
         """Set the fan to a designated speed."""
         self.fan_speed.set(speed)
+
+    async def set_fan_auto(self, fan_auto: bool) -> None:
+        """Set automatic fan speed control on (True) or off (False)."""
+        self.fan_auto.set(fan_auto)
 
     async def set_swing(self, swing: bool) -> None:
         """Set swing to the designated state."""
@@ -368,6 +387,11 @@ class Climate(Device):
         return self.fan_speed.value
 
     @property
+    def current_fan_auto(self) -> bool | None:
+        """Return True if the fan speed is controlled automatically."""
+        return self.fan_auto.value
+
+    @property
     def current_swing(self) -> bool | None:
         """Return current swing state."""
         return self.swing.value
@@ -403,6 +427,7 @@ class Climate(Device):
             f'setpoint_shift_min="{self.setpoint_shift_min}" '
             f"group_address_on_off={self.on.group_addr_str()} "
             f"group_address_fan_speed={self.fan_speed.group_addr_str()} "
+            f"group_address_fan_auto={self.fan_auto.group_addr_str()} "
             f"group_address_swing={self.swing.group_addr_str()} "
             f"group_address_horizontal_swing={self.horizontal_swing.group_addr_str()} "
             "/>"

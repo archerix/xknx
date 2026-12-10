@@ -30,6 +30,7 @@ nav_order: 2
 
 ### Devices
 
+- Climate: add `group_address_fan_auto`, `group_address_fan_auto_state` and `fan_auto_invert` for the automatic fan speed control object of fan-coil controllers (DPT 1). New `Climate.fan_auto` RemoteValue, `Climate.set_fan_auto()` and `Climate.current_fan_auto`.
 - Cover: a second `set_position()` while the up/down telegram of a previous one is still queued no longer cancels the auto stopper (the cover drove to the end position instead of stopping at the requested position). An up/down telegram received from the bus always cancels the auto stopper, also while an up/down telegram of `set_position()` is still queued or was never sent.
 - Cover: `TravelCalculator` no longer raises `ZeroDivisionError` for a cover configured with travel time `0` - the target position is reached immediately.
 - Climate: `RemoteValueSetpointShift` rounds to the nearest `setpoint_shift_step` instead of truncating (`0.3` K at step `0.1` was sent as `0.2` K) and decoded values are rounded to the precision of the step (`0.3` instead of `0.30000000000000004`). **Behaviour change**
